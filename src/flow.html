@@ -402,6 +402,7 @@
   let opening = false;
   async function openGift() {
     if (opening) return; opening = true;
+    if (BG.init()) { try { BG.ctx.resume(); } catch (e) {} }  // unlock audio inside the tap (iOS)
     const box = $('sfBox'); box.classList.add('open'); $('sfGiftHint').style.opacity = 0;
     const r = box.getBoundingClientRect();
     burst(140, r.left + r.width / 2, r.top + r.height * .45);
