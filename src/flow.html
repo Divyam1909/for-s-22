@@ -98,14 +98,15 @@
   .j-ctl .sf-btn i{position:absolute;left:0;bottom:0;height:3px;width:0;background:rgba(90,50,10,.45)}
   .j-ctl .stay{appearance:none;border:0;background:none;color:#9A6A3A;font:500 .78rem Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;padding:4px 8px}
     /* finale */
-  .j-fin{position:fixed;inset:0;z-index:280;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 14px;
+  .j-fin{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;z-index:280;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px;
     background:radial-gradient(70% 50% at 50% 46%,rgba(242,181,68,.2),transparent 72%),linear-gradient(180deg,#120a06,#1a0f09 55%,#0b0604);opacity:0;transition:opacity 1.2s ease}
   .j-fin.on{display:flex}
+  .j-fin > *{max-width:100%}
   .j-fin.vis{opacity:1}
   .j-fin .lines{display:flex;flex-direction:column;align-items:center;gap:.05em;min-height:3.4em}
   .j-fin .ln{display:flex;gap:.5em;justify-content:center}
   .j-fin .wd{display:flex;gap:.02em}
-  .j-fin .t{will-change:opacity,transform;font:600 clamp(2.3rem,11vw,4.8rem)/1.05 "Cormorant Garamond",Georgia,serif;color:#F2B544;display:inline-block;opacity:0;transform:translateY(.32em);
+  .j-fin .t{will-change:opacity,transform;font:600 clamp(2rem,10.5vw,4.4rem)/1.05 "Cormorant Garamond",Georgia,serif;color:#F2B544;display:inline-block;opacity:0;transform:translateY(.32em);
     transition:opacity .9s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1),text-shadow 1.4s ease}
   .j-fin .t.in{opacity:1;transform:none}
   .j-fin.glow .t{text-shadow:0 0 22px rgba(255,205,110,.6)}
@@ -115,11 +116,23 @@
   @keyframes j-breathe{50%{opacity:.45}}
   .j-fin .late{opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease}
   .j-fin .late.vis{opacity:1;transform:none}
-  .j-fin .hb{font:italic 500 clamp(1.5rem,6vw,2.1rem) "Cormorant Garamond",Georgia,serif;color:#FFF3DA;margin:30px 0 6px}
+  .j-fin .hb{max-width:100%;font:italic 500 clamp(1.35rem,5.8vw,2rem) "Cormorant Garamond",Georgia,serif;color:#FFF3DA;margin:30px 0 6px}
   .j-fin .sig{font:italic 500 1.2rem "Cormorant Garamond",serif;color:rgba(246,230,210,.7);margin:0 0 24px}
   .j-voice{display:none;margin:0 0 20px}
   .j-voice.ok{display:block}
   .j-voice p{font:500 .8rem Inter,sans-serif;letter-spacing:.06em;color:rgba(246,230,210,.6);margin:0 0 8px}
+  .j-fjars{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 6vh);transform:translateX(-50%);display:grid;grid-template-columns:repeat(6,1fr);gap:10px 12px;width:min(88vw,330px);transition:opacity .8s ease,transform .8s ease}
+  .j-fjars.gone{opacity:0;transform:translateX(-50%) translateY(14px)}
+  .j-fjars svg{width:100%;max-width:34px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+  .j-pile{position:absolute;left:50%;top:58%;width:1px;height:1px}
+  .j-card{position:fixed;left:0;top:0;width:54px;height:70px;z-index:290;pointer-events:none;border-radius:4px;will-change:transform,opacity;
+    background:linear-gradient(170deg,#FFFBF1,#F1DFC0);box-shadow:0 10px 20px -8px rgba(0,0,0,.7),0 0 0 1px rgba(201,138,42,.25);
+    display:flex;align-items:center;justify-content:center;font:600 34px/1 "Cormorant Garamond",Georgia,serif;color:#9a6420}
+  .j-card::before{content:"";position:absolute;left:9px;right:9px;top:14px;bottom:14px;background:repeating-linear-gradient(180deg,rgba(154,100,32,.28) 0 1px,transparent 1px 8px);transition:opacity .4s ease}
+  .j-card .lt{position:relative;opacity:0;transform:scale(.7);transition:opacity .4s ease,transform .5s cubic-bezier(.16,1,.3,1)}
+  .j-card.lit::before{opacity:0}
+  .j-card.lit .lt{opacity:1;transform:none}
+  .j-flyer{position:fixed;left:0;top:0;z-index:300;pointer-events:none;transform-origin:0 0;will-change:transform,opacity;color:#F2B544;line-height:1.05;white-space:nowrap}
   #jfx{position:fixed;inset:0;pointer-events:none;z-index:320}
   @media (prefers-reduced-motion:reduce){.sf-gift{animation:none}.j-jar.next svg,.j-jar.next .halo{animation:none}}
 </style>
@@ -183,6 +196,8 @@
   <div class="sf-stars" id="sfStars3"></div>
   <p class="sf-kicker late" id="jFinK">Every first letter, together</p>
   <div class="lines" id="jFinLines"></div>
+  <div class="j-pile" id="jPile"></div>
+  <div class="j-fjars" id="jFinJars"></div>
   <p class="hb late" id="jFinHb">Happy 22nd birthday, my love.</p>
   <p class="sig late" id="jFinSig">Yours, today and every day after. D</p>
   <div class="j-voice late" id="jVoice"><p>One more thing, in my own voice</p><audio controls preload="metadata" src="voice.mp3" id="jVa"></audio></div>
@@ -495,31 +510,85 @@
   modal.addEventListener('click', e => { if (e.target === modal) { clearAuto(); cur = -1; closeModal(); } });
 
   /* ---------- 4. finale ---------- */
+  let finRun = 0;
+  const ease = 'cubic-bezier(.22,1,.36,1)';
+  function clearFin() { document.querySelectorAll('.j-card,.j-flyer').forEach(e => e.remove()); }
   async function finale() {
-    const fin = $('jFin'), lines = $('jFinLines');
+    const run = ++finRun, live = () => run === finRun;
+    const fin = $('jFin'), lines = $('jFinLines'), fj = $('jFinJars');
+    clearFin();
     stars('sfStars3', SMALL ? 45 : 80);
-    lines.innerHTML = ''; fin.classList.remove('glow');
+    lines.innerHTML = ''; fj.innerHTML = ''; fj.classList.remove('gone'); fin.classList.remove('glow');
     ['jFinK','jFinHb','jFinSig','jVoice','jFinAct'].forEach(id => $(id).classList.remove('vis'));
     const targets = [];
     [['I','LOVE','YOU'],['SO','MUCH,'],['PRINCESS']].forEach(ws => { const l = document.createElement('div'); l.className = 'ln';
       ws.forEach(w => { const we = document.createElement('div'); we.className = 'wd';
-        w.split('').forEach(ch => { const t = document.createElement('span'); t.className = 't'; t.textContent = ch; we.appendChild(t); if (ch !== ',') targets.push(t); else t.dataset.comma = 1; });
+        w.split('').forEach(ch => { const t = document.createElement('span'); t.className = 't'; t.textContent = ch; if (ch !== ',') { t.style.transform = 'none'; targets.push(t); } else t.dataset.comma = 1; we.appendChild(t); });
         l.appendChild(we); });
       lines.appendChild(l); });
+    const minis = LETTERS.map(() => { const d = document.createElement('div'); d.innerHTML = jarSvg; fj.appendChild(d); return d; });
     show(fin);
     BG.duck(.5);
-    await wait(1200);
-    $('jFinK').classList.add('vis');
-    await wait(1100);
-    for (let k = 0; k < targets.length; k++) { targets[k].classList.add('in'); await wait(reduce ? 0 : 120); }
-    await wait(900);
+    await wait(1300); if (!live()) return;
+
+    // 1. a letter rises out of every jar, one by one, and settles on a neat stack
+    const pr = $('jPile').getBoundingClientRect(), px = pr.left - 27, py = pr.top - 35;
+    const cards = [];
+    for (let k = 0; k < 22; k++) {
+      const jr = minis[k].getBoundingClientRect();
+      const c = document.createElement('div'); c.className = 'j-card'; c.style.zIndex = 290 + k;
+      c.innerHTML = '<span class="lt">' + LETTERS[k][0].toUpperCase() + '</span>';
+      document.body.appendChild(c);
+      const sx = jr.left + jr.width / 2 - 27, sy = jr.top - 10;
+      const rot = ((k * 37) % 13) - 6, ox = ((k * 53) % 9) - 4, oy = -k * 1.4;
+      c.dataset.x = px + ox; c.dataset.y = py + oy; c.dataset.r = rot;
+      c.animate([
+        { transform: `translate3d(${sx}px,${sy}px,0) scale(.35)`, opacity: 0 },
+        { transform: `translate3d(${sx}px,${sy - 46}px,0) scale(.55)`, opacity: 1, offset: .3 },
+        { transform: `translate3d(${px + ox}px,${py + oy}px,0) scale(1) rotate(${rot}deg)`, opacity: 1 }
+      ], { duration: reduce ? 1 : 950, easing: ease, fill: 'forwards' });
+      cards.push(c);
+      await wait(reduce ? 0 : 150); if (!live()) return;
+    }
+    await wait(1100); if (!live()) return;
+    fj.classList.add('gone');
+    await wait(700); if (!live()) return;
+
+    // 2. each letter shows its first letter, the paper fades away, and that letter takes its place
+    const flights = cards.map((c, k) => new Promise(res => setTimeout(async () => {
+      if (!live()) return res();
+      const x = +c.dataset.x, y = +c.dataset.y, r = +c.dataset.r, t = targets[k];
+      c.style.zIndex = 400; c.classList.add('lit');
+      c.animate([{ transform: `translate3d(${x}px,${y}px,0) rotate(${r}deg)` }, { transform: `translate3d(${x}px,${y - 24}px,0) rotate(0deg) scale(1.08)` }],
+        { duration: reduce ? 1 : 450, easing: ease, fill: 'forwards' });
+      await wait(reduce ? 0 : 520); if (!live()) return res();
+      const lr = c.querySelector('.lt').getBoundingClientRect(), b = t.getBoundingClientRect();
+      const fs = parseFloat(getComputedStyle(t).fontSize) || 48, s0 = lr.height / (fs * 1.05);
+      const f = document.createElement('div'); f.className = 'j-flyer'; f.textContent = t.textContent;
+      f.style.font = `600 ${fs}px/1.05 "Cormorant Garamond",Georgia,serif`;
+      document.body.appendChild(f);
+      c.animate([{ opacity: 1 }, { opacity: 0, transform: `translate3d(${x}px,${y - 30}px,0) scale(.92)` }], { duration: 380, easing: 'ease-out', fill: 'forwards' })
+        .finished.catch(() => {}).then(() => c.remove());
+      const anim = f.animate([
+        { transform: `translate3d(${lr.left}px,${lr.top}px,0) scale(${s0})`, opacity: 1 },
+        { transform: `translate3d(${b.left}px,${b.top}px,0) scale(1)`, opacity: 1 }
+      ], { duration: reduce ? 1 : 1000, easing: ease, fill: 'forwards' });
+      await anim.finished.catch(() => {});
+      t.style.transition = 'none'; t.classList.add('in'); void t.offsetWidth; t.style.transition = '';
+      f.remove(); res();
+    }, reduce ? 0 : k * 190)));
+    await Promise.all(flights); if (!live()) return;
+
+    // 3. the secret, whole
+    await wait(400);
     lines.querySelector('[data-comma]').classList.add('in');
+    $('jFinK').classList.add('vis');
     fin.classList.add('glow');
     burst(240); setTimeout(() => burst(140, innerWidth * .2, innerHeight * .4), 500); setTimeout(() => burst(140, innerWidth * .8, innerHeight * .4), 900);
     BG.duck(1);
-    for (const id of ['jFinHb', 'jFinSig', 'jVoice', 'jFinAct']) { await wait(900); $(id).classList.add('vis'); }
+    for (const id of ['jFinHb', 'jFinSig', 'jVoice', 'jFinAct']) { await wait(900); if (!live()) return; $(id).classList.add('vis'); }
   }
-  $('jFinBack').addEventListener('click', () => hide($('jFin')));
+  $('jFinBack').addEventListener('click', () => { finRun++; clearFin(); hide($('jFin')); });
   $('jReplay').addEventListener('click', finale);
   $('jVa').addEventListener('loadedmetadata', () => $('jVoice').classList.add('ok'));
   $('jVa').addEventListener('play', () => BG.duck(.15));
