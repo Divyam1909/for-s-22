@@ -297,7 +297,20 @@
   .fin .sig{margin:0 0 22px;font:italic 500 1.2rem/1.3 var(--serif);color:rgba(246,230,210,.72)}
   .voice{margin:0 0 18px}
   .voice p{margin:0 0 8px;font:500 .7rem/1.2 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:rgba(246,230,210,.6)}
-  .voice audio{width:min(78vw,280px);height:40px}
+  .vp{display:flex;align-items:center;gap:14px;width:min(84vw,310px);margin:0 auto;padding:6px 16px 6px 6px;border-radius:999px;
+    border:1px solid rgba(242,181,68,.3);background:rgba(242,181,68,.05)}
+  .vp-btn{appearance:none;flex:none;width:48px;height:48px;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;
+    background:radial-gradient(circle at 35% 30%,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#2A1606;
+    box-shadow:0 4px 14px -4px rgba(242,181,68,.55);transition:transform .25s var(--ease)}
+  .vp-btn:active{transform:scale(.94)}
+  .vp-btn svg{width:18px;height:18px;display:block}
+  .vp-btn:focus-visible,.vp-track:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+  .vp-track{position:relative;flex:1;height:44px;cursor:pointer;touch-action:none;border-radius:4px}
+  .vp-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:rgba(246,230,210,.16)}
+  .vp-fill{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--gold);transform-origin:0 50%;transform:scaleX(0)}
+  .vp-knob{position:absolute;left:0;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--gold-hi);
+    box-shadow:0 0 10px rgba(247,206,119,.6)}
+  .vp-time{flex:none;min-width:3.4em;text-align:right;font:500 .74rem/1 var(--ui);letter-spacing:.06em;font-variant-numeric:tabular-nums;color:rgba(246,230,210,.7)}
   .stack{position:absolute;inset:0;z-index:3;pointer-events:none}
   .card{position:absolute;display:grid;place-items:center;border-radius:2px;background:var(--paper-back);
     box-shadow:0 6px 14px -6px rgba(0,0,0,.55),0 0 0 .5px rgba(150,100,40,.35)}
@@ -1007,7 +1020,7 @@
   <div class="lines" id="finLines"></div>
   <p class="hb late" id="finHb">Happy 22nd birthday, my love.</p>
   <p class="sig late" id="finSig">Yours, today and every day after. D</p>
-  <div class="voice late" id="finVoice" hidden><p>One more thing, in my own voice</p><audio controls preload="none" id="finAudio"></audio></div>
+  <div class="voice late" id="finVoice" hidden><p>One more thing, in my own voice</p><div class="vp"><button type="button" class="vp-btn" id="vpBtn" aria-label="Play the voice note"></button><div class="vp-track" id="vpTrack" role="slider" tabindex="0" aria-label="Voice note position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="vp-fill" id="vpFill"></div><div class="vp-knob" id="vpKnob"></div></div><span class="vp-time" id="vpTime">0:00</span></div><audio preload="none" id="finAudio"></audio></div>
   <div class="late" id="finAct"><button type="button" class="btn outline" id="finBack">Read the letters again</button></div>
   <div class="stack" id="stack"></div>
 </div>
@@ -1271,7 +1284,7 @@
     // voice.mp3 is optional. vercel.json maps a missing file to a text stub, so this never 404s.
     fetch('voice.mp3', { method: 'HEAD', cache: 'no-store' }).then(r => {
       const type = r.headers.get('content-type') || '';
-      if (r.ok && /^audio\//.test(type)) { voiceOk = true; $('finAudio').src = 'voice.mp3'; $('finVoice').hidden = false; }
+      if (r.ok && /^audio\//.test(type)) { voiceOk = true; const a = $('finAudio'); a.preload = 'metadata'; a.src = 'voice.mp3'; $('finVoice').hidden = false; }
     }).catch(() => {});
   }
 
@@ -1677,8 +1690,46 @@
     draw();
   });
   $('jReplay').addEventListener('click', () => { if (!busy) finale(); });
-  $('finAudio').addEventListener('play', () => BG.duck(0.12));
-  $('finAudio').addEventListener('pause', () => BG.duck(0.9));
+  /* voice note player: one gold button, a seek line, the time left */
+  (() => {
+    const a = $('finAudio'), btn = $('vpBtn'), track = $('vpTrack'), fill = $('vpFill'), knob = $('vpKnob'), time = $('vpTime');
+    const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+    const PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></svg>';
+    const fmt = t => { t = Math.max(0, Math.round(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+    let dragging = false;
+    const paint = () => {
+      const d = a.duration || 0, f = d ? Math.min(1, a.currentTime / d) : 0;
+      fill.style.transform = 'scaleX(' + f + ')';
+      knob.style.transform = 'translateX(' + (f * track.clientWidth) + 'px)';
+      time.textContent = d ? (a.currentTime > 0 ? '-' + fmt(d - a.currentTime) : fmt(d)) : '0:00';
+      track.setAttribute('aria-valuenow', Math.round(f * 100));
+      track.setAttribute('aria-valuetext', fmt(a.currentTime) + ' of ' + fmt(d));
+    };
+    const setBtn = playing => { btn.innerHTML = playing ? PAUSE : PLAY; btn.setAttribute('aria-label', playing ? 'Pause the voice note' : 'Play the voice note'); };
+    setBtn(false);
+    if ('mediaSession' in navigator) a.addEventListener('play', () => {
+      try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Happy birthday, S', artist: 'D' }); } catch (e) {}
+    });
+    btn.addEventListener('click', () => { if (a.paused) { const p = a.play(); if (p) p.catch(() => {}); } else a.pause(); });
+    a.addEventListener('play', () => { setBtn(true); BG.duck(0); });
+    a.addEventListener('pause', () => { setBtn(false); BG.duck(0.9); });
+    a.addEventListener('ended', () => { a.currentTime = 0; paint(); });
+    ['timeupdate', 'loadedmetadata', 'durationchange', 'seeked'].forEach(e => a.addEventListener(e, () => { if (!dragging) paint(); }));
+    addEventListener('resize', paint);
+    const seekTo = x => {
+      const r = track.getBoundingClientRect(), f = Math.min(1, Math.max(0, (x - r.left) / r.width));
+      if (a.duration) { a.currentTime = f * a.duration; paint(); }
+    };
+    track.addEventListener('pointerdown', e => { dragging = true; track.setPointerCapture(e.pointerId); seekTo(e.clientX); });
+    track.addEventListener('pointermove', e => { if (dragging) seekTo(e.clientX); });
+    const end = () => { dragging = false; paint(); };
+    track.addEventListener('pointerup', end); track.addEventListener('pointercancel', end);
+    track.addEventListener('keydown', e => {
+      if (!a.duration) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); a.currentTime = Math.min(a.duration, Math.max(0, a.currentTime + (e.key === 'ArrowRight' ? 5 : -5))); paint(); }
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); btn.click(); }
+    });
+  })();
 
   // the sound button mutes everything in both halves (one gain in the audio core)
   stars('stars0', innerWidth < 600 ? 36 : 60);
