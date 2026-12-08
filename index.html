@@ -266,6 +266,12 @@
   .ctl.on{opacity:1;pointer-events:auto}
   .ctl .btn.primary{position:relative;overflow:hidden;min-width:210px}
   .ctl .btn.primary i{position:absolute;left:0;bottom:0;width:100%;height:3px;background:rgba(90,50,10,.4);transform:scaleX(0);transform-origin:left}
+  .jx-back{position:absolute;z-index:10;top:calc(var(--sat) + 10px);left:calc(var(--sal) + 10px);height:44px;padding:0 16px 0 12px;border-radius:999px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;font:600 .7rem/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-hi);
+    background:rgba(20,11,6,.55);border:1px solid rgba(242,181,68,.3);opacity:0;transition:opacity .5s var(--ease),transform .3s var(--ease)}
+  .jx-back.on{opacity:1}
+  .jx-back:active{transform:scale(.96)}
+  .jx-back:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   .stay{appearance:none;border:0;background:none;cursor:pointer;min-height:44px;padding:0 12px;font:500 .74rem/1.2 var(--ui);letter-spacing:.08em;color:#9A6A3A}
 
   /* ---------- finale ---------- */
@@ -319,6 +325,7 @@
       <linearGradient id="jHoney" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBD27A"/><stop offset=".3" stop-color="#F2B544"/><stop offset=".75" stop-color="#C98A2A"/><stop offset="1" stop-color="#8A5216"/></linearGradient>
       <linearGradient id="jHoneyS" x1="0" x2="1"><stop offset="0" stop-color="#5A2E06" stop-opacity=".45"/><stop offset=".3" stop-color="#FFFFFF" stop-opacity=".14"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#5A2E06" stop-opacity=".5"/></linearGradient>
       <linearGradient id="jLid" x1="0" x2="1"><stop offset="0" stop-color="#6B4010"/><stop offset=".18" stop-color="#C98A2A"/><stop offset=".42" stop-color="#F7CE77"/><stop offset=".58" stop-color="#F2B544"/><stop offset=".84" stop-color="#A86E1F"/><stop offset="1" stop-color="#5E380C"/></linearGradient>
+      <clipPath id="jLidClip"><rect x="25" y="8" width="50" height="15" rx="3"/></clipPath>
       <clipPath id="jClip"><path d="M31 27C22 28 15 34 15 46V105C15 116 22 122 33 122H67C78 122 85 116 85 105V46C85 34 78 28 69 27Z"/></clipPath>
       <!-- gift -->
       <linearGradient id="gIvory" x1="0" x2="1"><stop offset="0" stop-color="#CDB48C"/><stop offset=".22" stop-color="#F4E8D2"/><stop offset=".62" stop-color="#ECDCC0"/><stop offset="1" stop-color="#BFA47A"/></linearGradient>
@@ -979,6 +986,7 @@
 
 <div id="jx" hidden>
   <div class="jx-dim" id="jxDim"></div>
+  <button type="button" class="jx-back" id="jxBack" aria-label="Back to the jars"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span>Jars</span></button>
   <div class="jx-world" id="jxWorld"></div>
   <div class="jx-letter">
     <article class="paper" id="paper" role="dialog" aria-modal="true" aria-labelledby="pK" tabindex="-1">
@@ -1211,21 +1219,27 @@
     `<g clip-path="url(#jClip)"><rect x="0" y="92" width="100" height="36" fill="url(#jHoney)"/><rect x="0" y="92" width="100" height="36" fill="url(#jHoneyS)"/><ellipse cx="50" cy="92" rx="40" ry="3.4" fill="#FCDD96" opacity=".9"/></g>` +
     `<path d="${BODY}" fill="url(#jGlass)"/><path d="${BODY}" fill="none" stroke="rgba(255,236,200,.4)" stroke-width="1.2"/>` +
     `<rect x="30" y="21" width="40" height="8" rx="2" fill="url(#jGlass)" stroke="rgba(255,236,200,.4)" stroke-width="1"/>` +
+    `<path d="M31 23.4L69 22.4M31 26.4L69 25.4" stroke="rgba(255,236,200,.38)" stroke-width=".9" stroke-linecap="round"/>` +
     `<path d="M21.5 46C19.6 62 19.6 88 21.5 104" fill="none" stroke="#FFF" stroke-opacity=".55" stroke-width="3.2" stroke-linecap="round"/>` +
     `<path d="M27 36C25.6 37.6 24.8 39.4 24.4 41.4" fill="none" stroke="#FFF" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>` +
     `<path d="M79.5 54V98" stroke="#FFF" stroke-opacity=".16" stroke-width="2" stroke-linecap="round"/>` +
     `<rect x="31" y="97" width="38" height="19" rx="2.5" fill="#F4E4C6"/><rect x="33" y="99" width="34" height="15" rx="1.5" fill="none" stroke="#B8853E" stroke-opacity=".6" stroke-width=".7"/>` +
     `<text x="50" y="110.6" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="600" font-size="12.5" fill="#6B4220">${String(n).padStart(2, '0')}</text></svg>`;
+  const RIDGES = Array.from({ length: 24 }, (_, k) => `M${14 + k * 4} 12.2V21.2`).join('');
   const JL = '<svg class="jl" viewBox="0 0 100 128" aria-hidden="true"><rect x="25" y="8" width="50" height="15" rx="3" fill="url(#jLid)"/>' +
+    `<g clip-path="url(#jLidClip)"><g class="ridges"><path d="${RIDGES}" stroke="rgba(90,55,15,.38)" stroke-width=".9"/><path d="${RIDGES}" stroke="rgba(255,231,168,.35)" stroke-width=".5" transform="translate(1 0)"/></g></g>` +
     '<rect x="26" y="8.6" width="48" height="2.6" rx="1.3" fill="#FFE7A8" opacity=".6"/>' +
-    '<path d="M30 12.5V21M34 12.5V21M38 12.5V21M42 12.5V21M46 12.5V21M50 12.5V21M54 12.5V21M58 12.5V21M62 12.5V21M66 12.5V21M70 12.5V21" stroke="rgba(90,55,15,.35)" stroke-width=".8"/>' +
     '<rect x="25" y="20.5" width="50" height="2.5" fill="rgba(60,35,8,.35)"/></svg>';
   // where the folded note sits inside a jar, as fractions of the jar box
   const NOTE = { l: 0.27, t: 0.547, w: 0.46, h: 0.156 };
 
   const app = $('jarsApp'), shelves = $('jShelves');
-  let opened = 0; try { opened = Math.min(22, parseInt(localStorage.getItem('sfor22') || '0', 10) || 0); } catch (e) {}
-  let busy = false, cur = -1, autoT = 0, autoA = null, phase2 = false;
+  let opened = 0;
+  try {
+    if (/[?&]reset\b/.test(location.search) || localStorage.getItem('sfor22v') !== '3') { localStorage.setItem('sfor22', '0'); localStorage.setItem('sfor22v', '3'); }
+    opened = Math.min(22, parseInt(localStorage.getItem('sfor22') || '0', 10) || 0);
+  } catch (e) {}
+  let busy = false, cur = -1, autoT = 0, autoA = null, phase2 = false, run = 0, leaving = false, closing = false;
   const jars = [];
   (function buildShelves() {
     let i = 0;
@@ -1307,21 +1321,26 @@
   async function openJar(i) {
     if (busy) return; busy = true;
     clearAuto(); cur = i;
+    const my = ++run, alive = () => my === run;
     const slot = jars[i], gj = jarOf(i), wasOpen = i < opened;
     let g = gj.getBoundingClientRect();
     if (g.top < 40 || g.bottom > vh() - 20) {
       slot.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
       await wait(reduce ? 30 : 700);
+      if (!alive()) return;
       g = gj.getBoundingClientRect();
     }
     slot.classList.remove('next');                       // stop the float so the clone matches exactly
     await frame();
+    if (!alive()) return;
     g = gj.getBoundingClientRect();
     fillPaper(i);
     const jx = $('jx'), world = $('jxWorld'), dim = $('jxDim'), paper = $('paper');
     paper.style.opacity = '0';
     jx.hidden = false;
+    $('jxBack').classList.add('on');
     await frame();
+    if (!alive()) return;
     const P = paper.getBoundingClientRect();
     const W = vw(), H = vh();
     const bw = Math.min(W * 0.48, 200, H * 0.28), bh = bw * 1.28;
@@ -1346,7 +1365,7 @@
       world.innerHTML = '';
       dim.style.opacity = '1'; gj.style.opacity = '0';
       paper.style.opacity = '1';
-      writeLetter(i);
+      writeLetter(i, alive);
       return;
     }
 
@@ -1356,44 +1375,57 @@
     gj.style.opacity = '0';
     anim(dim, [{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
     await landed(anim(world, [{ transform: `translate(${g.left - B.left * s}px,${g.top - B.top * s}px) scale(${s})` }, { transform: 'none' }], { duration: 850 }));
+    if (!alive()) return;
     bake(world); world.style.transform = '';
 
-    // 2. the lid unscrews, then lifts away
-    const lid = jar.querySelector('.jl');
-    const lid0 = wasOpen ? 'translate(9%,-5%) rotate(15deg)' : 'none';
+    // 2. the lid unscrews (the knurling turns, the lid climbs the thread), pops free, lifts away
+    const lid = jar.querySelector('.jl'), ridges = lid.querySelector('.ridges');
+    let lidFrom = 'translate(9%,-5%) rotate(15deg)';
     if (!wasOpen) {
-      await landed(lid.animate([
-        { transform: 'none' },
-        { transform: 'translateY(-1%) rotate(-6deg)', offset: .3 },
-        { transform: 'translateY(-2%) rotate(3deg)', offset: .62 },
-        { transform: 'translateY(-3.5%) rotate(-5deg)' }
-      ], { duration: 760, easing: 'ease-in-out', fill: 'forwards' }));
+      const io = 'cubic-bezier(.45,0,.55,1)', turns = 3, D = 1500;
+      const rk = [], lk = [];
+      for (let t = 0; t <= turns; t++) {
+        const a = t / turns, hold = Math.min(1, a + 0.1);
+        rk.push({ transform: `translateX(${-t * 8}px)`, offset: t ? a * 0.9 : 0, easing: io });
+        lk.push({ transform: `translateY(${-t * 0.9}%) rotate(${t % 2 ? -1.2 : 0.6}deg)`, offset: t ? a * 0.9 : 0, easing: io });
+        if (t && t < turns) { rk.push({ transform: `translateX(${-t * 8}px)`, offset: hold * 0.9, easing: io }); lk.push({ transform: `translateY(${-t * 0.9}%) rotate(0deg)`, offset: hold * 0.9, easing: io }); }
+      }
+      lk.push({ transform: `translateY(${-turns * 0.9 - 2.2}%) rotate(-2deg)`, offset: 1 });
+      rk.push({ transform: `translateX(${-turns * 8 - 2}px)`, offset: 1 });
+      ridges.animate(rk, { duration: D, fill: 'forwards' });
+      await landed(lid.animate(lk, { duration: D, fill: 'forwards' }));
+      if (!alive()) return;
+      lidFrom = `translateY(${-turns * 0.9 - 2.2}%) rotate(-2deg)`;
     }
-    const lidFrom = wasOpen ? lid0 : 'translateY(-3.5%) rotate(-5deg)';
-    anim(lid, [{ transform: lidFrom, opacity: 1 }, { transform: 'translate(46%,-34%) rotate(28deg)', opacity: 0 }], { duration: 720 });
-    await wait(260);
+    anim(lid, [{ transform: lidFrom, opacity: 1 }, { transform: 'translate(6%,-22%) rotate(8deg)', opacity: 1, offset: .38 }, { transform: 'translate(56%,-38%) rotate(30deg)', opacity: 0 }], { duration: 950 });
+    await wait(380);
+    if (!alive()) return;
 
     // 3. the folded letter rises out of the jar
     await landed(anim(fold.el, [{ transform: tIn }, { transform: tUp }], { duration: 760 }));
+    if (!alive()) return;
     fold.el.style.zIndex = '5';
 
     // 4. it floats to you while the jar sinks away
     jar.querySelectorAll('svg').forEach(l => anim(l, [{ transform: getComputedStyle(l).transform === 'none' ? 'none' : getComputedStyle(l).transform, opacity: l.classList.contains('jl') ? 0 : 1 }, { transform: 'translateY(16%)', opacity: 0 }], { duration: 700 }));
     await landed(anim(fold.el, [{ transform: tUp }, { transform: 'none' }], { duration: 820 }));
+    if (!alive()) return;
 
     // 5. it unfolds: top third, then bottom third
     anim(fold.sh, [{ transform: 'scaleY(.3333)' }, { transform: 'none' }], { duration: 1000 });
     anim(fold.top, [{ transform: 'translateZ(2px) rotateX(-180deg)' }, { transform: 'translateZ(0) rotateX(0deg)' }], { duration: 700 });
     await wait(320);
+    if (!alive()) return;
     await landed(anim(fold.bottom, [{ transform: 'translateZ(1px) rotateX(180deg)' }, { transform: 'translateZ(0) rotateX(0deg)' }], { duration: 700 }));
 
     // 6. hand over to the real sheet, pixel for pixel, and start writing
+    if (!alive()) return;
     paper.style.opacity = '1';
     world.innerHTML = '';
-    writeLetter(i);
+    writeLetter(i, alive);
   }
 
-  async function writeLetter(i) {
+  async function writeLetter(i, alive) {
     const paper = $('paper');
     paper.focus({ preventScroll: true });
     BG.duck(0.4);
@@ -1401,19 +1433,19 @@
     $('pInk').onclick = () => { skip = true; };
     await wait(reduce ? 0 : 250);
     for (let k = 0; k < chars.length; k++) {
-      if (cur !== i) return;
+      if (cur !== i || !alive()) return;
       if (skip || reduce) { for (let j = k; j < chars.length; j++) chars[j].classList.add('w'); break; }
       chars[k].classList.add('w');
       const ch = chars[k].textContent;
       await wait(ch === '.' || ch === ':' ? 280 : ch === ',' ? 170 : ch === ' ' ? 26 : 26 + Math.random() * 14);
     }
     $('pInk').onclick = null;
-    if (cur !== i) return;
+    if (cur !== i || !alive()) return;
     BG.duck(0.9);
     $('pSign').classList.add('on');
     if (i >= opened) { opened = i + 1; try { localStorage.setItem('sfor22', String(opened)); } catch (e) {} }
     await wait(reduce ? 0 : 550);
-    if (cur !== i) return;
+    if (cur !== i || !alive()) return;
     $('pCtl').classList.add('on');
     busy = false;
     if (i < 21) startAuto(5000);
@@ -1435,18 +1467,45 @@
     await landed(b);
     gj.style.opacity = ''; b.cancel(); a.cancel(); dim.getAnimations().forEach(x => x.cancel());
     paper.style.opacity = '0'; dim.style.opacity = '';
+    $('jxBack').classList.remove('on');
     $('jx').hidden = true;
     draw();
   }
+  // leave the letter (or the opening) at any moment and go back to the shelves
+  async function backToJars() {
+    if ($('jx').hidden || leaving || closing) return;
+    leaving = true; run++; clearAuto();
+    const i = cur; cur = -1;
+    const jx = $('jx'), world = $('jxWorld'), paper = $('paper'), dim = $('jxDim');
+    $('pInk').onclick = null;
+    BG.duck(0.9);
+    $('jxBack').classList.remove('on');
+    anim(world, [{ opacity: 1 }, { opacity: 0 }], { duration: 450 });
+    if (paper.style.opacity === '1') anim(paper, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px) scale(.985)' }], { duration: 500 });
+    anim(dim, [{ opacity: parseFloat(getComputedStyle(dim).opacity) || 1 }, { opacity: 0 }], { duration: 650, delay: 100 });
+    const gj = i >= 0 ? jarOf(i) : null;
+    draw();
+    if (gj) anim(gj, [{ opacity: 0 }, { opacity: 1 }], { duration: 650, delay: 200 });
+    await wait(880);
+    [world, paper, dim].forEach(e => e.getAnimations().forEach(a => a.cancel()));
+    world.innerHTML = ''; world.style.transform = '';
+    paper.style.opacity = '0'; dim.style.opacity = '';
+    if (gj) { gj.getAnimations().forEach(a => a.cancel()); gj.style.opacity = ''; }
+    jx.hidden = true;
+    busy = false; leaving = false;
+    draw();
+  }
+  $('jxBack').addEventListener('click', backToJars);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') backToJars(); });
   async function goNext() {
     const i = cur;
     if (i < 0) return;
-    clearAuto(); cur = -1; busy = true;
+    clearAuto(); cur = -1; busy = true; closing = true; run++;
     await closeLetter(i);
-    busy = false;
+    busy = false; closing = false;
     if (i === 21) { finale(); return; }
-    const nx = opened < 22 ? opened : i + 1;
-    if (nx < 22) { await wait(350); openJar(nx); }
+    const nx = i + 1;                       // carry on from this jar; it is always unlocked (nx <= opened)
+    if (nx < 22 && nx <= opened) { await wait(350); openJar(nx); }
   }
   $('pNext').addEventListener('click', () => { if (cur >= 0) goNext(); });
   $('pStay').addEventListener('click', () => {
