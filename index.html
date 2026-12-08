@@ -269,7 +269,12 @@
   .jx-back{position:absolute;z-index:10;top:calc(var(--sat) + 10px);left:calc(var(--sal) + 10px);height:44px;padding:0 16px 0 12px;border-radius:999px;cursor:pointer;
     display:inline-flex;align-items:center;gap:6px;font:600 .7rem/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-hi);
     background:rgba(20,11,6,.55);border:1px solid rgba(242,181,68,.3);opacity:0;transition:opacity .5s var(--ease),transform .3s var(--ease)}
-  .jx-back.on{opacity:1}
+  .jx-back.on,.jx-skip.on{opacity:1;pointer-events:auto}
+  .jx-skip{position:absolute;z-index:10;top:calc(var(--sat) + 10px);right:calc(var(--sar) + 64px);height:44px;padding:0 12px 0 16px;border-radius:999px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;font:600 .7rem/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-hi);
+    background:rgba(20,11,6,.55);border:1px solid rgba(242,181,68,.3);opacity:0;pointer-events:none;transition:opacity .4s var(--ease),transform .3s var(--ease)}
+  .jx-skip:active{transform:scale(.96)}
+  .jx-skip:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   .jx-back:active{transform:scale(.96)}
   .jx-back:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   .stay{appearance:none;border:0;background:none;cursor:pointer;min-height:44px;padding:0 12px;font:500 .74rem/1.2 var(--ui);letter-spacing:.08em;color:#9A6A3A}
@@ -310,12 +315,25 @@
   .vp-fill{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--gold);transform-origin:0 50%;transform:scaleX(0)}
   .vp-knob{position:absolute;left:0;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--gold-hi);
     box-shadow:0 0 10px rgba(247,206,119,.6)}
+  .voice.loading .vp-btn{opacity:.45;pointer-events:none}
   .vp-time{flex:none;min-width:3.4em;text-align:right;font:500 .74rem/1 var(--ui);letter-spacing:.06em;font-variant-numeric:tabular-nums;color:rgba(246,230,210,.7)}
   .stack{position:absolute;inset:0;z-index:3;pointer-events:none}
   .card{position:absolute;display:grid;place-items:center;border-radius:2px;background:var(--paper-back);
     box-shadow:0 6px 14px -6px rgba(0,0,0,.55),0 0 0 .5px rgba(150,100,40,.35)}
   .card::after{content:"";position:absolute;left:0;right:0;top:78%;height:1px;background:rgba(120,80,30,.18);box-shadow:0 1px 0 rgba(255,255,255,.4)}
   .card .ch{font:400 30px/1 var(--letter);color:#4A2A16;opacity:0}
+  /* the finale's close-up of one letter */
+  .zl{position:absolute;border-radius:4px;padding:24px 22px 22px;background:var(--paper);color:#4A2A16;text-align:left;transform-origin:50% 50%;
+    box-shadow:0 30px 60px -24px rgba(0,0,0,.9),0 0 0 1px rgba(201,138,42,.25)}
+  .zl::before{content:"";position:absolute;inset:9px;border:1px solid rgba(201,138,42,.28);border-radius:3px;pointer-events:none}
+  .zl .k{margin:0 0 12px;text-align:center;font:600 .6rem/1.2 var(--ui);letter-spacing:.32em;text-transform:uppercase;color:#B07A2C}
+  .zl .tx{margin:0;font:400 15px/1.65 var(--letter);text-wrap:pretty}
+  .zl .fc{position:relative;display:inline-block;transform-origin:50% 60%}
+  .zl .fc i{position:absolute;z-index:-1;left:50%;top:50%;width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(242,181,68,.6),rgba(242,181,68,.18) 60%,rgba(242,181,68,0));opacity:0;transform:scale(.3)}
+  .zl .fc b{position:absolute;left:0;top:0;font-weight:400;color:#B9781F;opacity:0}
+  .fly{position:absolute;z-index:500;display:block;margin:0;text-align:center;font-family:var(--serif);font-weight:600;line-height:1.05;color:var(--gold);
+    pointer-events:none;transform-origin:50% 50%;opacity:0;text-shadow:0 0 14px rgba(255,205,110,.55)}
 
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
@@ -1000,6 +1018,7 @@
 <div id="jx" hidden>
   <div class="jx-dim" id="jxDim"></div>
   <button type="button" class="jx-back" id="jxBack" aria-label="Back to the jars"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span>Jars</span></button>
+  <button type="button" class="jx-skip" id="jxSkip" aria-label="Skip the animation"><span>Skip</span><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 6.5v11l7-5.5zM12.5 6.5v11l7-5.5z"/></svg></button>
   <div class="jx-world" id="jxWorld"></div>
   <div class="jx-letter">
     <article class="paper" id="paper" role="dialog" aria-modal="true" aria-labelledby="pK" tabindex="-1">
@@ -1252,7 +1271,7 @@
     if (/[?&]reset\b/.test(location.search) || localStorage.getItem('sfor22v') !== '3') { localStorage.setItem('sfor22', '0'); localStorage.setItem('sfor22v', '3'); }
     opened = Math.min(22, parseInt(localStorage.getItem('sfor22') || '0', 10) || 0);
   } catch (e) {}
-  let busy = false, cur = -1, autoT = 0, autoA = null, phase2 = false, run = 0, leaving = false, closing = false;
+  let busy = false, cur = -1, autoT = 0, autoA = null, phase2 = false, run = 0, leaving = false, closing = false, stage = '', writeSkip = null;
   const jars = [];
   (function buildShelves() {
     let i = 0;
@@ -1282,10 +1301,27 @@
   let voiceOk = false;
   function checkVoice() {
     // voice.mp3 is optional. vercel.json maps a missing file to a text stub, so this never 404s.
+    if (voiceOk) return;
     fetch('voice.mp3', { method: 'HEAD', cache: 'no-store' }).then(r => {
       const type = r.headers.get('content-type') || '';
-      if (r.ok && /^audio\//.test(type)) { voiceOk = true; const a = $('finAudio'); a.preload = 'metadata'; a.src = 'voice.mp3'; $('finVoice').hidden = false; }
+      if (!(r.ok && /^audio\//.test(type)) || voiceOk) return;
+      voiceOk = true;
+      $('finVoice').hidden = false; $('finVoice').classList.add('loading');
+      loadVoice(0);
     }).catch(() => {});
+  }
+  // download the whole note while she reads the letters, so it plays from memory: no buffering, no stalls, seeking is instant
+  function loadVoice(tries) {
+    const a = $('finAudio'), box = $('finVoice');
+    fetch('voice.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => {
+      a.preload = 'auto';
+      a.src = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));
+      a.load();
+      box.classList.remove('loading');
+    }).catch(() => {
+      if (tries < 2) { setTimeout(() => loadVoice(tries + 1), 3000); return; }
+      a.preload = 'auto'; a.src = 'voice.mp3'; box.classList.remove('loading');   // last resort: stream it
+    });
   }
 
   function startJars() {
@@ -1352,6 +1388,7 @@
     paper.style.opacity = '0';
     jx.hidden = false;
     $('jxBack').classList.add('on');
+    stage = 'open'; $('jxSkip').classList.add('on');
     await frame();
     if (!alive()) return;
     const P = paper.getBoundingClientRect();
@@ -1438,13 +1475,15 @@
     writeLetter(i, alive);
   }
 
-  async function writeLetter(i, alive) {
+  async function writeLetter(i, alive, instant) {
     const paper = $('paper');
     paper.focus({ preventScroll: true });
     BG.duck(0.4);
-    let skip = false;
+    let skip = !!instant;
+    stage = 'write'; writeSkip = () => { skip = true; };
+    $('jxSkip').classList.add('on');
     $('pInk').onclick = () => { skip = true; };
-    await wait(reduce ? 0 : 250);
+    if (!skip) await wait(reduce ? 0 : 250);
     for (let k = 0; k < chars.length; k++) {
       if (cur !== i || !alive()) return;
       if (skip || reduce) { for (let j = k; j < chars.length; j++) chars[j].classList.add('w'); break; }
@@ -1454,6 +1493,7 @@
     }
     $('pInk').onclick = null;
     if (cur !== i || !alive()) return;
+    stage = ''; writeSkip = null; $('jxSkip').classList.remove('on');
     BG.duck(0.9);
     $('pSign').classList.add('on');
     if (i >= opened) { opened = i + 1; try { localStorage.setItem('sfor22', String(opened)); } catch (e) {} }
@@ -1481,9 +1521,27 @@
     gj.style.opacity = ''; b.cancel(); a.cancel(); dim.getAnimations().forEach(x => x.cancel());
     paper.style.opacity = '0'; dim.style.opacity = '';
     $('jxBack').classList.remove('on');
+    stage = ''; $('jxSkip').classList.remove('on');
     $('jx').hidden = true;
     draw();
   }
+  // skip: jump straight to the open letter, fully written
+  function skipAnim() {
+    if ($('jx').hidden || leaving || closing || cur < 0) return;
+    if (stage === 'write') { if (writeSkip) writeSkip(); return; }
+    if (stage !== 'open') return;
+    const i = cur, my = ++run, alive = () => my === run;
+    const world = $('jxWorld'), dim = $('jxDim'), paper = $('paper');
+    world.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    world.innerHTML = ''; world.style.transform = '';
+    dim.getAnimations().forEach(a => a.cancel()); dim.style.opacity = '1';
+    jarOf(i).style.opacity = '0';
+    paper.style.opacity = '1';
+    anim(paper, [{ opacity: 0, transform: 'scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 420, fill: 'none' });
+    writeLetter(i, alive, true);
+  }
+  $('jxSkip').addEventListener('click', skipAnim);
+
   // leave the letter (or the opening) at any moment and go back to the shelves
   async function backToJars() {
     if ($('jx').hidden || leaving || closing) return;
@@ -1491,6 +1549,7 @@
     const i = cur; cur = -1;
     const jx = $('jx'), world = $('jxWorld'), paper = $('paper'), dim = $('jxDim');
     $('pInk').onclick = null;
+    stage = ''; writeSkip = null; $('jxSkip').classList.remove('on');
     BG.duck(0.9);
     $('jxBack').classList.remove('on');
     anim(world, [{ opacity: 1 }, { opacity: 0 }], { duration: 450 });
@@ -1631,23 +1690,62 @@
     await Promise.all(flights);
     await wait(350);
 
-    // b. one by one, each letter lifts, shows its first character, and the character finds its place
-    const reveal = async k => {
-      const { card, t1, o } = cards[k];
+    // b. one by one: a letter comes off the stack and opens up close, its first character lights up,
+    //    then that character flies up into its place in the secret
+    const sab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0;
+    const zTop = LB.bottom + 14, zBot = H - 16 - sab;
+    const ZW = Math.min(W - 40, 400);
+    const pace = k => (k < 3 ? 1 : Math.max(0.42, 1 - (k - 2) * 0.075));   // unhurried at first, then it gathers speed
+    const landing = [];
+    const closeUp = async k => {
+      const f = pace(k), { card, t1, o } = cards[k], txt = LETTERS[k];
       bake(card);
-      const lift = `translate(${o.x * 0.3}px,${o.y - 34}px) rotate(0deg) scale(1.12)`;
-      anim(card, [{ transform: t1 }, { transform: lift }], { duration: 400 });
-      anim(card.firstChild, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 90 });
-      await wait(470);
-      const t = targets[k], r = T[k];
-      const cx = sx + o.x * 0.3, cy = sy + o.y - 34;
-      const st = `translate(${cx - (r.left + r.width / 2)}px,${cy - (r.top + r.height / 2)}px) scale(${FONT * 1.12 / F})`;
-      anim(t, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'linear' });
-      anim(t, [{ transform: st }, { transform: 'none' }], { duration: 1050, delay: 120, fill: 'both', composite: 'replace' });
-      anim(card, [{ opacity: 1, transform: lift }, { opacity: 0, transform: lift.replace('scale(1.12)', 'scale(1.16)') }], { duration: 380 });
+      const z = document.createElement('div'); z.className = 'zl';
+      const kk = document.createElement('p'); kk.className = 'k'; kk.textContent = 'Letter ' + ORD[k];
+      const tx = document.createElement('p'); tx.className = 'tx';
+      const fc = document.createElement('span'); fc.className = 'fc';
+      const halo = document.createElement('i'), gold = document.createElement('b');
+      gold.textContent = txt[0];
+      fc.append(halo, txt[0], gold);
+      tx.append(fc, txt.slice(1));
+      z.append(kk, tx);
+      z.style.cssText = `left:${(W - ZW) / 2}px;top:0;width:${ZW}px;visibility:hidden;z-index:${200 + k}`;
+      stackEl.appendChild(z);
+      const zh = z.offsetHeight, zs = Math.min(1, (zBot - zTop) / zh);
+      const zcy = Math.max(zTop + zh * zs / 2, Math.min(zBot - zh * zs / 2, (zTop + zBot) / 2));
+      z.style.top = (zcy - zh / 2) + 'px'; z.style.visibility = '';
+      // open up from the card on top of the stack
+      const ccx = sx + o.x, ccy = sy + o.y, s0 = CW / ZW;
+      const zFrom = `translate(${ccx - W / 2}px,${ccy - zcy}px) rotate(${o.r}deg) scale(${s0})`, zTo = `scale(${zs})`;
+      anim(card, [{ transform: t1, opacity: 1 }, { transform: t1 + ' translateY(-6px) scale(1.5)', opacity: 0 }], { duration: 380 * f });
+      await landed(anim(z, [{ transform: zFrom, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: zTo, opacity: 1 }], { duration: 680 * f }));
+      // the first character lights up
+      await wait(120 * f);
+      anim(halo, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 480 * f });
+      anim(gold, [{ opacity: 0 }, { opacity: 1 }], { duration: 320 * f });
+      await landed(anim(fc, [{ transform: 'none' }, { transform: 'scale(1.4)' }], { duration: 480 * f }));
+      await wait(200 * f);
+      // and flies up into the secret
+      const r = fc.getBoundingClientRect(), t = targets[k], R = T[k];
+      const fly = document.createElement('span'); fly.className = 'fly'; fly.textContent = t.textContent;
+      fly.style.cssText = `left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px;font-size:${F}px`;
+      stackEl.appendChild(fly);
+      const from = parseFloat(getComputedStyle(fc).fontSize) * 1.4 * zs;
+      const st = `translate(${r.left + r.width / 2 - (R.left + R.width / 2)}px,${r.top + r.height / 2 - (R.top + R.height / 2)}px) scale(${from / F})`;
+      anim(fc, [{ opacity: 1 }, { opacity: 0 }], { duration: 220 });
+      anim(fly, [{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'linear' });
+      const fa = anim(fly, [{ transform: st }, { transform: `translate(0,-4px) scale(1.12)`, offset: 0.82 }, { transform: 'none' }], { duration: Math.max(620, 1000 * f) });
+      anim(z, [{ opacity: 1, transform: zTo }, { opacity: 0, transform: `translateY(26px) scale(${zs * 0.95})` }], { duration: 380 * f, delay: 60 * f });
+      landing.push(landed(fa).then(() => {
+        t.style.opacity = '1'; fly.remove();
+        anim(t, [{ transform: 'scale(1.16)' }, { transform: 'none' }], { duration: 420, fill: 'none' });
+      }));
+      setTimeout(() => z.remove(), 440 * f + 60);
+      await wait(330 * f);                     // let it clear before the next one opens
     };
-    for (let k = 0; k < 22; k++) { reveal(k); await wait(320); }
-    await wait(470 + 1170 - 320);
+    for (let k = 0; k < 22; k++) await closeUp(k);
+    await Promise.all(landing);
+    await wait(260);
 
     // c. the phrase is whole: comma, glow, confetti
     anim(comma, [{ opacity: 0 }, { opacity: 1 }], { duration: 800 });
