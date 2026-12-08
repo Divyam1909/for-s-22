@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/voice.mp3", "destination": "/assets/no-voice.txt" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
